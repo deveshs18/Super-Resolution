@@ -1,0 +1,52 @@
+# Configuration for training the RFDN model for x4 Super-Resolution.
+
+# --- Data Parameters ---
+data:
+  scale: 4
+  # IMPORTANT: Update these paths to your dataset locations.
+  train_hr_dir: "data/DIV2K/HR/train" # Can be a list of paths, e.g., ["path/to/set1", "path/to/set2"]
+  valid_hr_dir: "data/custom_valid"
+
+  patch_size: 192 # HR patch size
+  batch_size: 32
+  num_workers: 4 # Number of threads for data loading
+
+# --- Model Parameters ---
+model:
+  name: "rfdn_x4"
+  in_channels: 3
+  out_channels: 3
+  num_features: 48 # Base channel count, C
+  num_blocks: 6   # Number of RFDB blocks
+  act_type: 'relu' # Activation function: 'relu' or 'silu'
+
+# --- Training Parameters ---
+training:
+  epochs: 600
+  warmup_epochs: 10
+  optimizer: "AdamW"
+  lr: 0.0002 # 2e-4
+  weight_decay: 0.0002 # 2e-4
+  scheduler: "CosineAnnealingLR"
+  amp: True # Use Automatic Mixed Precision
+  grad_clip_norm: 1.0
+
+# --- Loss Parameters ---
+loss:
+  # Primary loss function
+  charbonnier:
+    use: True
+    eps: 1.0e-8
+
+  # Perceptual loss (added after a certain epoch)
+  perceptual:
+    use: True
+    weight: 0.05
+    # Add perceptual loss after this epoch number
+    start_epoch: 150
+    vgg_feature_layer: "relu4_1" # VGG19 layer for feature extraction
+
+# --- Logging and Output ---
+system:
+  output_dir: "outputs"
+  log_freq: 100 # Log progress every N batches

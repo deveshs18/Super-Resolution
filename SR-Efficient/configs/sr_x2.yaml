@@ -1,0 +1,49 @@
+# Configuration for training the RFDN model for x2 Super-Resolution.
+
+# --- Data Parameters ---
+data:
+  scale: 2
+  # IMPORTANT: Update these paths to your dataset locations.
+  train_hr_dir: "data/DIV2K/HR/train"
+  valid_hr_dir: "data/custom_valid"
+
+  patch_size: 128 # HR patch size (LR will be 64x64)
+  batch_size: 32
+  num_workers: 4
+
+# --- Model Parameters ---
+model:
+  name: "rfdn_x2"
+  in_channels: 3
+  out_channels: 3
+  num_features: 56 # A slightly larger model for x2
+  num_blocks: 7
+  act_type: 'relu'
+
+# --- Training Parameters ---
+training:
+  epochs: 300 # x2 typically requires fewer epochs than x4
+  warmup_epochs: 10
+  optimizer: "AdamW"
+  lr: 0.0002
+  weight_decay: 0.0002
+  scheduler: "CosineAnnealingLR"
+  amp: True
+  grad_clip_norm: 1.0
+
+# --- Loss Parameters ---
+loss:
+  charbonnier:
+    use: True
+    eps: 1.0e-8
+
+  perceptual:
+    use: True
+    weight: 0.05
+    start_epoch: 75 # Add perceptual loss earlier for a shorter training schedule
+    vgg_feature_layer: "relu4_1"
+
+# --- Logging and Output ---
+system:
+  output_dir: "outputs"
+  log_freq: 100

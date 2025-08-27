@@ -1,0 +1,16 @@
+# Dependencies for the SR-Efficient project
+
+# Core DL framework
+torch>=1.12
+torchvision
+
+# Config and data handling
+pyyaml
+opencv-python
+numpy
+tqdm # Progress bars
+
+# Profiling and export
+ptflops
+onnx
+onnxruntime # For CPU. For GPU, use 'onnxruntime-gpu'
